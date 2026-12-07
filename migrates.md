@@ -1060,4 +1060,38 @@ Issue #7 remains the operator/browser proof.
 - [ ] Do not set `TRUSTS_ALLOW_LEGACY_PERMISSION_CALLBACKS`.
 - [ ] Set `CSRF_TRUSTED_ORIGINS` on HTTPS deploys (unchanged).
 
+## Pin (1.1.0b1 train)
+
+| | |
+| --- | --- |
+| Previous | Core `d38a4991b46948c860b1c4f7c4e4e518a93eabca` (django-trusts #344) and Zero `3d91640a38933a70b6c0ffdd9ce0878d323185be` (django-trusts-zero #57). |
+| New | Core `7139aaa51cd417466cc368b3b8669cb8ecbbae18` (django-trusts #378, 1.1.0b1 metadata) and Zero `fdbb4e5ca332987be53538e4849e2dea00533e1b` (django-trusts-zero #62, user-first `.permitted()`). |
+| Replacement | Same git URLs; full SHAs in `requirements.txt`, `pyproject.toml`, and `CORE_PIN_SHA` / `ZERO_PIN_SHA`. Root lists `django-trusts` before `django-trusts-zero` so pip resolves Core to `7139aaa` despite Zero's nested Core pin (`ba3f927`). |
+| Affected | Pin comments, queryset `.permitted()` call sites. `User.objects.permitted(content, perm)` is unchanged. |
+
+## Old → new (content queryset `.permitted()`)
+
+```python
+# Old (content-first)
+Project.objects.permitted("read_project", user)
+Trust.objects.permitted("change:own", user)
+
+# New (user-first)
+Project.objects.permitted(user, "read_project")
+Trust.objects.permitted(user, "change:own")
+```
+
+## Migration-bot checklist (1.1.0b1)
+
+Search active code for `objects.permitted("` with permission before user (content-first order).
+
+Then:
+
+- [ ] Pin Core `7139aaa51cd417466cc368b3b8669cb8ecbbae18` and Zero `fdbb4e5ca332987be53538e4849e2dea00533e1b` in `requirements.txt`, `pyproject.toml`, and `CORE_PIN_SHA` / `ZERO_PIN_SHA`.
+- [ ] Replace content-first `Model.objects.permitted(codename, user)` with `Model.objects.permitted(user, codename)` in application and tests.
+- [ ] Keep existing `has_perm` / `.permitted()` Trust:own and Project proofs.
+- [ ] `python manage.py test projects` on Python 3.12–3.14.
+- [ ] MySQL 8 smoke against the exact pair.
+- [ ] Do not merge. Do not tag or publish.
+
 

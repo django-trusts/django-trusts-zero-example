@@ -40,8 +40,8 @@ from .query import editable_projects, readable_projects
 User = get_user_model()
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CORE_PIN_SHA = "d38a4991b46948c860b1c4f7c4e4e518a93eabca"
-ZERO_PIN_SHA = "3d91640a38933a70b6c0ffdd9ce0878d323185be"
+CORE_PIN_SHA = "7139aaa51cd417466cc368b3b8669cb8ecbbae18"
+ZERO_PIN_SHA = "fdbb4e5ca332987be53538e4849e2dea00533e1b"
 FORBIDDEN_CONDITION_NODES = frozenset(
     {
         "condition_refs",
@@ -1037,7 +1037,7 @@ class TrustOwnPublicOutcomeTests(TestCase):
         # Project has no :own filter. Unknown names fail closed.
         self.assertFalse(alice.has_perm("projects.read_project:own", self.notes))
         self.assertEqual(
-            list(Project.objects.permitted("read_project:own", alice)),
+            list(Project.objects.permitted(alice, "read_project:own")),
             [],
         )
 
@@ -1061,8 +1061,8 @@ class TrustOwnPublicOutcomeTests(TestCase):
         self.assertTrue(dave.has_perm("trusts.change_trust:own", self.dave_notes))
         self.assertFalse(alice.has_perm("trusts.change_trust:own", self.dave_notes))
 
-        alice_listed = set(Trust.objects.permitted("change:own", alice))
-        dave_listed = set(Trust.objects.permitted("change:own", dave))
+        alice_listed = set(Trust.objects.permitted(alice, "change:own"))
+        dave_listed = set(Trust.objects.permitted(dave, "change:own"))
         alice_evaluated = {
             row
             for row in Trust.objects.all()
@@ -1082,4 +1082,4 @@ class TrustOwnPublicOutcomeTests(TestCase):
 
         bob = User.objects.get(pk=self.bob.pk)
         self.assertFalse(bob.has_perm("trusts.change_trust:own", self.acme))
-        self.assertNotIn(self.acme, Trust.objects.permitted("change:own", bob))
+        self.assertNotIn(self.acme, Trust.objects.permitted(bob, "change:own"))
