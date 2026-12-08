@@ -13,7 +13,7 @@ from .models import Project
 def projects_with_perm(user, codename) -> QuerySet[Project]:
     # permitted() already denies anonymous/inactive principals. Superuser
     # short-circuit on has_perm is a Django limitation (documented).
-    return Project.objects.permitted(codename, user).order_by("title", "pk")
+    return Project.objects.permitted(user, codename).order_by("title", "pk")
 
 
 def readable_projects(user) -> QuerySet[Project]:
